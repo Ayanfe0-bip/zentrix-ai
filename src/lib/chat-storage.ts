@@ -272,6 +272,6 @@ export function clearConversationHistory(): boolean {
   const savedConversations = getConversations().filter(
     (conversation) => conversation.saved
   );
-
   return saveConversations(savedConversations);
+}
       }
