@@ -36,7 +36,7 @@ export default function TermsPage() {
         professional purposes. You must not:
       </p>
       <ul>
-        <li>Use the service to violate laws, regulations or another person's rights.</li>
+        <li>Use the service to violate laws, regulations or another person&apos;s rights.</li>
         <li>Attempt to gain unauthorised access to accounts, systems or data.</li>
         <li>Distribute malware, conduct fraud, threaten others or facilitate harm.</li>
         <li>Interfere with service operation, security or availability.</li>
@@ -83,7 +83,7 @@ export default function TermsPage() {
 
       <h2>8. Intellectual property</h2>
       <p>
-        ZENTRIX AI's name, branding, software and service materials are owned
+        ZENTRIX AI&apos;s name, branding, software and service materials are owned
         by or licensed to Ayanfe Innovation Labs Limited, except for third-party
         materials and user content. These terms do not transfer ownership of
         those rights to you.
@@ -92,7 +92,7 @@ export default function TermsPage() {
       <h2>9. Disclaimer and limitation</h2>
       <p>
         To the extent permitted by applicable law, the service is provided
-        "as is" and "as available" without warranties that cannot lawfully be
+        &quot;as is&quot; and &quot;as available&quot; without warranties that cannot lawfully be
         excluded. To the extent permitted by law, Ayanfe Innovation Labs
         Limited will not be liable for indirect, incidental, special or
         consequential loss arising from use of the service. Nothing in these
