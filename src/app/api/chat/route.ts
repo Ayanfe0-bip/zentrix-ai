@@ -391,6 +391,123 @@ function requestsWebImages(message: string): boolean {
   return /\b(show|find|search|display|get|see|give me|look for)\b/i.test(message) &&
     /\b(images?|pictures?|photos?|photographs?|wallpapers?|visuals?)\b/i.test(message);
 }
+function requestsPlaceSearch(message: string): boolean {
+  const hasPlaceCategory =
+    /\b(restaurants?|cafes?|coffee shops?|hotels?|hospitals?|clinics?|pharmacies?|schools?|universities?|banks?|atms?|supermarkets?|grocery stores?|shops?|stores?|mechanics?|petrol stations?|gas stations?|salons?|barbers?|churches?|mosques?|parks?|tourist attractions?|museums?|gyms?)\b/i.test(message);
+
+  const hasSearchIntent =
+    /\b(find|search|show|recommend|suggest|list|best|top|nearest|closest|nearby|near me|around me|where can i find|in|around|near|within)\b/i.test(message);
+
+  return hasPlaceCategory && hasSearchIntent;
+}
+
+function requestsNearbyPlaces(message: string): boolean {
+  return /\b(near me|nearby|around me|closest to me|nearest to me)\b/i.test(message);
+}
+
+async function searchPlaces(query: string): Promise<string> {
+  const url = new URL("https://photon.komoot.io/api/");
+
+  url.searchParams.set("q", query);
+  url.searchParams.set("limit", "5");
+  url.searchParams.set("lang", "en");
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      "User-Agent": "ZENTRIX AI (https://zentrix-ai-opal.vercel.app)",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Place search is temporarily unavailable.");
+  }
+
+  const data = await response.json() as {
+    features?: Array<{
+      properties?: {
+        name?: string;
+        osm_key?: string;
+        osm_value?: string;
+        street?: string;
+        housenumber?: string;
+        postcode?: string;
+        city?: string;
+        district?: string;
+        county?: string;
+        state?: string;
+        country?: string;
+        osm_type?: string;
+        osm_id?: number;
+      };
+      geometry?: {
+        coordinates?: number[];
+      };
+    }>;
+  };
+
+  const places = (data.features || [])
+    .map((feature) => {
+      const properties = feature.properties || {};
+      const coordinates = feature.geometry?.coordinates || [];
+
+      const longitude = coordinates[0];
+      const latitude = coordinates[1];
+
+      if (
+        !properties.name ||
+        typeof longitude !== "number" ||
+        typeof latitude !== "number"
+      ) {
+        return null;
+      }
+
+      const address = [
+        properties.street
+          ? `${properties.street}${properties.housenumber ? ` ${properties.housenumber}` : ""}`
+          : "",
+        properties.postcode,
+        properties.city,
+        properties.district,
+        properties.county,
+        properties.state,
+        properties.country,
+      ]
+        .filter(Boolean)
+        .join(", ");
+
+      const objectType =
+        properties.osm_type === "N"
+          ? "node"
+          : properties.osm_type === "W"
+            ? "way"
+            : properties.osm_type === "R"
+              ? "relation"
+              : "";
+
+      const mapUrl =
+        objectType && properties.osm_id
+          ? `https://www.openstreetmap.org/${objectType}/${properties.osm_id}`
+          : `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}`;
+
+      return {
+        name: properties.name,
+        category: [
+          properties.osm_key,
+          properties.osm_value,
+        ].filter(Boolean).join(" · "),
+        address,
+        latitude,
+        longitude,
+        mapUrl,
+      };
+    })
+    .filter((place) => place !== null);
+
+  return JSON.stringify({
+    attribution: "© OpenStreetMap contributors",
+    places,
+  });
+}
 async function searchLiveWeb(
   query: string,
   includeImages = false
@@ -694,6 +811,32 @@ if (
     );
   }
 }
+    let placeSearchContext = "";
+
+const placeSearchRequested = requestsPlaceSearch(
+  latestUserMessage.content
+);
+
+if (placeSearchRequested) {
+  if (requestsNearbyPlaces(latestUserMessage.content)) {
+    placeSearchContext =
+      "The user requested nearby places, but this server does not have the user's device coordinates. Ask the user to provide their city or area. Do not guess their location.";
+  } else {
+    try {
+      placeSearchContext = await searchPlaces(
+        latestUserMessage.content
+      );
+    } catch (error) {
+      console.error(
+        "Photon place search error:",
+        getErrorMessage(error)
+      );
+
+      placeSearchContext =
+        "Place search is temporarily unavailable. Do not invent place results.";
+    }
+  }
+}
 let officialSearchContext = "";
 
 if (needsLiveSearch(latestUserMessage.content)) {
@@ -733,15 +876,31 @@ const researchRules = [
         "- Do not merely provide links when actual image results are available."
       ]
     : [])
+    ...(placeSearchContext
+    ? [
+        "PLACE SEARCH AND CARD RULES:",
+        "- Use only the places contained in the supplied PLACE SEARCH RESULTS.",
+        "- Never invent place names, addresses, coordinates or map URLs.",
+        "- Do not invent ratings, reviews, phone numbers or opening hours.",
+        "- Explain briefly what the search found.",
+        "- When actual places are returned, display them using exactly one fenced block with the language places-json.",
+        "- The JSON must have this structure: {\"places\":[{\"name\":\"exact name\",\"category\":\"exact category\",\"address\":\"exact address\",\"latitude\":0,\"longitude\":0,\"mapUrl\":\"exact map URL\"}],\"attribution\":\"© OpenStreetMap contributors\"}.",
+        "- Copy every place field exactly from the supplied results.",
+        "- If no places are returned, do not create a places-json block.",
+        "- If the user asks for nearby places without providing a location, ask for their city or area."
+      ]
+    : [])
 ].join("\n");
 
 const researchSystemPrompt =
-  liveSearchContext || officialSearchContext
+  liveSearchContext || officialSearchContext || placeSearchContext
     ? personalizedSystemPrompt +
       "\n\nLIVE WEB RESEARCH RESULTS:\n" +
       liveSearchContext +
       "\n\nOFFICIAL GOVERNMENT SOURCE RESULTS:\n" +
       officialSearchContext +
+      "\n\nPLACE SEARCH RESULTS:\n" +
+      placeSearchContext +
       "\n\nRESEARCH RULES:\n" +
       researchRules
     : personalizedSystemPrompt;
