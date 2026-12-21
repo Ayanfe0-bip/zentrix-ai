@@ -677,7 +677,8 @@ const imageRequest =
       const decoder = new TextDecoder();
 
       let buffer = "";
-
+     let lastRenderedLength = 0;
+const STREAM_RENDER_THRESHOLD = 180;
       /* PROCESS STREAMING EVENTS */
 
       function processEvent(event: string) {
@@ -721,8 +722,13 @@ const imageRequest =
           const visibleText =
             getVisibleStreamingText(reply);
 
-          if (visibleText) {
-            updateAssistant(visibleText);
+          if (
+  visibleText &&
+  visibleText.length - lastRenderedLength >=
+    STREAM_RENDER_THRESHOLD
+) {
+  updateAssistant(visibleText);
+  lastRenderedLength = visibleText.length;
           }
         }
       }
