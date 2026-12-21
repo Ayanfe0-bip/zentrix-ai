@@ -309,7 +309,78 @@ function MarkdownContent({ content }: { content: string }) {
       index++;
       continue;
     }
+         const isTableRow = (value: string) => {
+      const trimmed = value.trim();
+      return trimmed.startsWith("|") && trimmed.endsWith("|");
+    };
 
+    if (
+      isTableRow(line) &&
+      index + 1 < lines.length &&
+      /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(
+        lines[index + 1].trim()
+      )
+    ) {
+      const parseCells = (value: string) =>
+        value
+          .trim()
+          .replace(/^\||\|$/g, "")
+          .split("|")
+          .map((cell) => cell.trim());
+
+      const headers = parseCells(line);
+
+      index += 2;
+
+      const rows: string[][] = [];
+
+      while (index < lines.length && isTableRow(lines[index].trim())) {
+        rows.push(parseCells(lines[index]));
+        index++;
+      }
+
+      elements.push(
+        <div
+          key={`table-${index}`}
+          className="my-5 w-full overflow-x-auto rounded-xl border border-[var(--border)]"
+        >
+          <table className="w-full min-w-[420px] border-collapse text-left text-sm">
+            <thead className="bg-[var(--surface)]">
+              <tr>
+                {headers.map((header, cellIndex) => (
+                  <th
+                    key={cellIndex}
+                    className="border-b border-[var(--border)] px-4 py-3 font-semibold text-[var(--foreground)]"
+                  >
+                    {renderInline(header)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr
+                  key={rowIndex}
+                  className="border-b border-[var(--border)] last:border-0"
+                >
+                  {headers.map((_, cellIndex) => (
+                    <td
+                      key={cellIndex}
+                      className="px-4 py-3 align-top text-[var(--foreground)]"
+                    >
+                      {renderInline(row[cellIndex] || "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+
+      continue;
+    }
     if (line.startsWith(">")) {
       const quote = line.replace(/^>\s*/, "");
 
@@ -363,19 +434,52 @@ function MarkdownContent({ content }: { content: string }) {
 
       continue;
     }
+       if (/^\d+[.)]\s+/.test(line)) {
+      const items: string[] = [];
 
+      while (
+        index < lines.length &&
+        /^\d+[.)]\s+/.test(lines[index].trim())
+      ) {
+        items.push(
+          lines[index].trim().replace(/^\d+[.)]\s+/, "")
+        );
+        index++;
+      }
+
+      elements.push(
+        <ol
+          key={`ordered-list-${index}`}
+          className="my-3 list-decimal space-y-2 pl-6 marker:font-semibold marker:text-violet-400"
+        >
+          {items.map((item, itemIndex) => (
+            <li
+              key={itemIndex}
+              className="pl-1 text-[var(--foreground)]"
+            >
+              {renderInline(item)}
+            </li>
+          ))}
+        </ol>
+      );
+
+      continue;
+       }
     const paragraph: string[] = [line];
     index++;
 
     while (
-      index < lines.length &&
-      lines[index].trim() &&
-      !lines[index].trim().startsWith("#") &&
-      !lines[index].trim().startsWith("```") &&
-      !lines[index].trim().startsWith("- ") &&
-      !lines[index].trim().startsWith("* ") &&
-      !lines[index].trim().startsWith(">")
-    ) {
+  index < lines.length &&
+  lines[index].trim() &&
+  !lines[index].trim().startsWith("#") &&
+  !lines[index].trim().startsWith("```") &&
+  !lines[index].trim().startsWith("- ") &&
+  !lines[index].trim().startsWith("* ") &&
+  !lines[index].trim().startsWith("+ ") &&
+  !/^\d+[.)]\s+/.test(lines[index].trim()) &&
+  !lines[index].trim().startsWith(">") &&
+  !lines[index].trim().startsWith("|")
+  ) {
       paragraph.push(lines[index].trim());
       index++;
     }
