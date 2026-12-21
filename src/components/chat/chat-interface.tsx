@@ -284,7 +284,6 @@ export default function ChatInterface({
               />
 
               <p className="mt-2 text-center text-[10px] leading-5 text-[var(--muted)]">
-                ZENTRIX can make mistakes. Verify important information.
               </p>
             </div>
           </div>
