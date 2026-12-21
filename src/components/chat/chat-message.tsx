@@ -122,6 +122,9 @@ function renderInline(text: string): ReactNode[] {
     const segments = part.split(markdownPattern);
 
     return segments.map((segment, segmentIndex) => {
+            if (typeof segment !== "string") {
+        return null;
+            }
       const key = `${partIndex}-${segmentIndex}`;
      const linkMatch =
   typeof segment === "string"
