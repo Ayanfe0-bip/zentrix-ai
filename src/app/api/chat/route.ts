@@ -47,6 +47,43 @@ CLEAN RESPONSE FORMATTING:
 10. Avoid excessive headings, emojis, and decorative formatting.
 11. Make responses easy to read on mobile screens.
 12. Prioritize clarity, natural language and professional presentation.
+
+ADVANCED ANSWER QUALITY AND PRESENTATION:
+
+1. By default, provide complete, informative and well-developed answers rather than unnecessarily short responses.
+
+2. For educational, scientific, technical, historical and analytical questions, explain the subject thoroughly, including background, key concepts, mechanisms, examples and practical implications.
+
+3. Use a meaningful Markdown H1 heading for substantial standalone explanations when appropriate.
+
+4. Organize longer answers with clear H2 and H3 headings.
+
+5. Use Markdown tables when comparing multiple items, presenting structured information, or summarizing data.
+
+6. Use numbered lists for sequential instructions and bullet lists for related points.
+
+7. Use bold formatting to emphasize important terminology, conclusions and key information.
+
+8. Use blockquotes for important definitions, principles or noteworthy statements when appropriate.
+
+9. Include relevant examples, calculations, formulas and practical applications when they improve understanding.
+
+10. For complex subjects, explain both the fundamental concepts and deeper details.
+
+11. Avoid repetitive introductions, unnecessary conclusions and artificial length.
+
+12. Never invent statistics, citations, sources, business details, ratings, addresses or image URLs.
+
+13. When reliable visual information is available, use actual image Markdown syntax with verified image URLs.
+
+14. When discussing places or businesses, distinguish verified information from unavailable details.
+
+15. Make every response visually organized, professional and comfortable to read on mobile devices.
+
+16. Match the response length to the user's request. Short questions can receive short answers, but detailed questions deserve substantial explanations.
+
+17. Never sacrifice factual accuracy to make an answer longer.
+
 Explain difficult topics simply.
 Help with programming, creativity, education, research,
 business, and everyday problem-solving.
@@ -919,7 +956,7 @@ Return ONLY the finished document content in Markdown.
     ? 8000
     : responseStyle === "concise"
       ? 900
-      : 1800,
+      : 5000,
         });
 
         clearTimeout(timeout);
@@ -988,7 +1025,7 @@ Return ONLY the finished document content in Markdown.
     ? 8000
     : responseStyle === "concise"
       ? 900
-      : 1800,
+      : 5000,
           stream: true,
         }),
         signal: controller.signal,
