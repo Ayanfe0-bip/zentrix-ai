@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -30,37 +29,6 @@ interface ChatInterfaceProps {
   isSaved?: boolean;
   onToggleSave?: () => void;
 }
-
-const suggestions = [
-  {
-    symbol: "⌕",
-    title: "Research a topic",
-    description: "Explore a subject in depth and understand the details.",
-    prompt:
-      "Research this topic thoroughly: [insert topic]. Explain the background, key developments, important facts, different perspectives, and include reliable sources where available.",
-  },
-  {
-    symbol: "✳",
-    title: "Explore an idea",
-    description: "Develop an idea, examine possibilities, and find solutions.",
-    prompt:
-      "Help me explore and develop this idea: [describe your idea]. Analyse its potential, challenges, opportunities, and practical next steps.",
-  },
-  {
-    symbol: "⌘",
-    title: "Build something",
-    description: "Plan, design, code, and improve your next project.",
-    prompt:
-      "Help me plan and build a project. Guide me through the architecture, technologies, implementation steps, and important considerations.",
-  },
-  {
-    symbol: "◇",
-    title: "Learn something",
-    description: "Understand complex subjects through clear explanations.",
-    prompt:
-      "Teach me a subject step by step. Start with the fundamentals, explain important concepts clearly, and use practical examples.",
-  },
-];
 
 export default function ChatInterface({
   messages,
@@ -100,13 +68,7 @@ export default function ChatInterface({
 
     if (!trimmedMessage) return;
 
-    // Pass Deep Research as internal request metadata.
-    // Never expose research instructions in the user's message.
     onSend(trimmedMessage, images, researchMode);
-  }
-
-  function handleSuggestion(prompt: string) {
-    handleSend(prompt);
   }
 
   return (
@@ -137,7 +99,7 @@ export default function ChatInterface({
 
           <div className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
             {!hasMessages ? (
-              <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col items-center justify-center px-5 py-12 sm:px-8">
+              <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center px-5 py-12 sm:px-8">
                 <div className="mb-7 flex h-[76px] w-[76px] items-center justify-center rounded-[22px] border border-violet-400/20 bg-gradient-to-br from-violet-500/15 to-cyan-400/10 shadow-[0_0_40px_rgba(139,92,246,0.10)]">
                   <ZentrixLogo size="large" showName={false} />
                 </div>
@@ -155,39 +117,10 @@ export default function ChatInterface({
                   </h1>
 
                   <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-[var(--muted)] sm:text-base">
-                    Ask questions, investigate ideas, solve difficult
-                    problems, or create something extraordinary.
-                    Let&apos;s get to work.
+                    Ask anything. Explore ideas, investigate
+                    difficult questions, learn, and create.
                   </p>
                 </div>
-
-                <div className="mt-10 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-                  {suggestions.map((item) => (
-                    <button
-                      key={item.title}
-                      type="button"
-                      onClick={() => handleSuggestion(item.prompt)}
-                      disabled={isGenerating}
-                      className="group rounded-2xl border border-[var(--border)] bg-[var(--card)]/70 p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-violet-400/50 hover:bg-violet-500/[0.04] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 text-lg text-violet-500 transition group-hover:bg-violet-500/15 dark:text-violet-300">
-                        {item.symbol}
-                      </div>
-
-                      <h2 className="text-sm font-semibold text-[var(--foreground)]">
-                        {item.title}
-                      </h2>
-
-                      <p className="mt-1.5 text-xs leading-5 text-[var(--muted)]">
-                        {item.description}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-
-                <p className="mt-7 text-center text-[11px] text-[var(--muted)]">
-                  Your ideas deserve more than ordinary answers.
-                </p>
               </div>
             ) : (
               <div className="mx-auto w-full max-w-4xl px-4 py-7 sm:px-8">
@@ -196,6 +129,7 @@ export default function ChatInterface({
                     <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
                       Conversation
                     </p>
+
                     <p className="mt-1 text-[11px] text-[var(--muted)]">
                       ZENTRIX AI
                     </p>
@@ -217,14 +151,20 @@ export default function ChatInterface({
 
                 <div className="space-y-2">
                   {messages.map((message) => (
-                    <ChatMessage key={message.id} message={message} />
+                    <ChatMessage
+                      key={message.id}
+                      message={message}
+                    />
                   ))}
                 </div>
 
                 {isGenerating && (
                   <div className="flex items-center gap-3 py-6">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10">
-                      <ZentrixLogo size="small" showName={false} />
+                      <ZentrixLogo
+                        size="small"
+                        showName={false}
+                      />
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -249,7 +189,9 @@ export default function ChatInterface({
               <div className="mb-3 flex items-center justify-between gap-3">
                 <button
                   type="button"
-                  onClick={() => setResearchMode((current) => !current)}
+                  onClick={() =>
+                    setResearchMode((current) => !current)
+                  }
                   disabled={isGenerating}
                   aria-pressed={researchMode}
                   className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-medium transition disabled:opacity-50 ${
@@ -260,16 +202,19 @@ export default function ChatInterface({
                 >
                   <span className="text-sm">⌕</span>
                   Deep Research
+
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      researchMode ? "bg-violet-500" : "bg-[var(--muted)]"
+                      researchMode
+                        ? "bg-violet-500"
+                        : "bg-[var(--muted)]"
                     }`}
                   />
                 </button>
 
                 <span className="text-[10px] text-[var(--muted)]">
                   {researchMode
-                    ? "Deeper source-based analysis enabled"
+                    ? "Research enabled"
                     : "Standard chat"}
                 </span>
               </div>
