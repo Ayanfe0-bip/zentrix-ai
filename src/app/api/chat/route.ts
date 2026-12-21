@@ -528,7 +528,7 @@ async function searchLiveWeb(
       query,
       search_depth: "advanced",
       topic: "general",
-      max_results: 7,
+      max_results: 5,
 include_answer: false,
 include_raw_content: false,
 include_images: includeImages,
@@ -582,7 +582,7 @@ include_image_descriptions: includeImages,
         `Publication date: ${item.published_date || "Not provided by search provider"}`,
         `Relevance score: ${item.score ?? "Not provided"}`,
         `URL: ${item.url || ""}`,
-        `Information: ${item.content || ""}`,
+        `Information: ${(item.content || "").slice(0, 700)}`,
       ].join("\n");
     })
     .join("\n\n");
@@ -625,7 +625,7 @@ async function searchOfficialSources(
         query: `${query} official government announcement`,
         search_depth: "basic",
         topic: "general",
-        max_results: 5,
+        max_results: 3,
         include_answer: false,
         include_raw_content: false,
         
@@ -657,7 +657,7 @@ async function searchOfficialSources(
         `Title: ${item.title || "Untitled"}`,
         `Publication date: ${item.published_date || "Not provided"}`,
         `URL: ${item.url || ""}`,
-        `Information: ${item.content || ""}`,
+        `Information: ${(item.content || "").slice(0, 550)}`,
       ].join("\n");
     })
     .join("\n\n");
