@@ -117,13 +117,27 @@ function renderInline(text: string): ReactNode[] {
     }
 
     const markdownPattern =
-      /(\*\*\*[^*\n]+?\*\*\*|___[^_\n]+?___|\*\*[^*\n]+?\*\*|__[^_\n]+?__|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
+  /(\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*\*\*[^*\n]+?\*\*\*|___[^_\n]+?___|\*\*[^*\n]+?\*\*|__[^_\n]+__|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_)/g;
 
     const segments = part.split(markdownPattern);
 
     return segments.map((segment, segmentIndex) => {
       const key = `${partIndex}-${segmentIndex}`;
+     const linkMatch = segment.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
 
+if (linkMatch) {
+  return (
+    <a
+      key={key}
+      href={linkMatch[2]}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium text-violet-400 underline decoration-violet-400/40 underline-offset-4 transition hover:text-cyan-400"
+    >
+      {linkMatch[1]}
+    </a>
+  );
+}
       if (
         (segment.startsWith("***") && segment.endsWith("***")) ||
         (segment.startsWith("___") && segment.endsWith("___"))
@@ -278,7 +292,15 @@ function MarkdownContent({ content }: { content: string }) {
       elements.push(
         <HeadingTag
           key={`heading-${index}`}
-          className="my-4 text-xl font-bold text-[var(--foreground)]"
+          className={`my-5 font-bold tracking-tight text-[var(--foreground)] ${
+  level === 1
+    ? "text-2xl sm:text-3xl"
+    : level === 2
+      ? "text-xl sm:text-2xl"
+      : level === 3
+        ? "text-lg sm:text-xl"
+        : "text-base sm:text-lg"
+}`}
         >
           {renderInline(headingText)}
         </HeadingTag>
