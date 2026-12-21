@@ -39,11 +39,42 @@ export default function ErrorPage({
           ZENTRIX homepage.
         </p>
 
-        {error.digest && (
-          <p className="mt-4 text-xs text-slate-600">
-            Reference: {error.digest}
-          </p>
-        )}
+                <details className="mx-auto mt-6 max-w-md rounded-xl border border-red-400/20 bg-red-500/5 p-4 text-left">
+          <summary className="cursor-pointer text-sm font-semibold text-red-300">
+            View technical error details
+          </summary>
+
+          <div className="mt-4 space-y-3 break-words">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Error type
+              </p>
+              <p className="mt-1 text-sm text-slate-300">
+                {error.name || "Unknown error"}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Error message
+              </p>
+              <p className="mt-1 text-sm text-red-300">
+                {error.message || "No error message was provided."}
+              </p>
+            </div>
+
+            {error.digest && (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Error reference
+                </p>
+                <p className="mt-1 text-sm text-slate-300">
+                  {error.digest}
+                </p>
+              </div>
+            )}
+          </div>
+        </details>
 
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <button
