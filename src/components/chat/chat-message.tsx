@@ -123,7 +123,10 @@ function renderInline(text: string): ReactNode[] {
 
     return segments.map((segment, segmentIndex) => {
       const key = `${partIndex}-${segmentIndex}`;
-     const linkMatch = segment.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+     const linkMatch =
+  typeof segment === "string"
+    ? segment.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/)
+    : null;
 
 if (linkMatch) {
   return (
