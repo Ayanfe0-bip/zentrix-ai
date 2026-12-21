@@ -217,7 +217,130 @@ function MarkdownContent({ content }: { content: string }) {
       }
 
       const code = codeLines.join("\n");
+            if (language.toLowerCase() === "places-json") {
+        try {
+          const parsed = JSON.parse(code) as {
+            places?: Array<{
+              name?: string;
+              category?: string;
+              address?: string;
+              latitude?: number;
+              longitude?: number;
+              mapUrl?: string;
+            }>;
+            attribution?: string;
+          };
 
+          const places = Array.isArray(parsed.places)
+            ? parsed.places.filter(
+                (place) =>
+                  place &&
+                  typeof place.name === "string" &&
+                  typeof place.address === "string" &&
+                  typeof place.category === "string" &&
+                  typeof place.latitude === "number" &&
+                  Number.isFinite(place.latitude) &&
+                  typeof place.longitude === "number" &&
+                  Number.isFinite(place.longitude)
+              )
+            : [];
+
+          if (places.length > 0) {
+            elements.push(
+              <div
+                key={`places-${index}`}
+                className="my-5 space-y-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-[var(--foreground)]">
+                    Places found
+                  </span>
+                  <span className="rounded-full bg-[var(--surface)] px-2 py-1 text-xs text-[var(--muted)]">
+                    {places.length} results
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3">
+                  {places.map((place, placeIndex) => {
+                    let mapUrl = "";
+
+                    try {
+                      const candidate = new URL(place.mapUrl || "");
+
+                      if (
+                        candidate.protocol === "https:" &&
+                        candidate.hostname === "www.openstreetmap.org"
+                      ) {
+                        mapUrl = candidate.toString();
+                      }
+                    } catch {
+                      mapUrl = "";
+                    }
+
+                    const directionsUrl =
+                      `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                        `${place.latitude},${place.longitude}`
+                      )}`;
+
+                    return (
+                      <div
+                        key={`${place.name}-${placeIndex}`}
+                        className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+                      >
+                        <div className="p-4">
+                          <div className="mb-2 flex items-start justify-between gap-3">
+                            <h3 className="text-base font-semibold text-[var(--foreground)]">
+                              {place.name}
+                            </h3>
+
+                            <span className="shrink-0 rounded-full bg-[var(--background)] px-2.5 py-1 text-[10px] text-[var(--muted)]">
+                              {place.category}
+                            </span>
+                          </div>
+
+                          <p className="text-sm leading-6 text-[var(--muted)]">
+                            {place.address}
+                          </p>
+
+                          <div className="mt-4 flex flex-wrap gap-3">
+                            {mapUrl && (
+                              <a
+                                href={mapUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-lg bg-[var(--background)] px-3 py-2 text-xs font-medium text-[var(--foreground)] hover:opacity-80"
+                              >
+                                View on map
+                              </a>
+                            )}
+
+                            <a
+                              href={directionsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white hover:opacity-90"
+                            >
+                              Get directions
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="text-[10px] text-[var(--muted)]">
+                  {parsed.attribution || "© OpenStreetMap contributors"}
+                </p>
+              </div>
+            );
+
+            continue;
+          }
+        } catch (error) {
+          console.error("Invalid place search response:", error);
+        }
+            }
       elements.push(
         <div
           key={`code-${index}`}
