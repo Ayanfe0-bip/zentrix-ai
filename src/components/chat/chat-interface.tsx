@@ -15,7 +15,11 @@ import { DEFAULT_MODEL } from "@/lib/ai/models";
 
 interface ChatInterfaceProps {
   messages: ChatMessageData[];
-  onSend: (message: string, images?: string[]) => void;
+  onSend: (
+    message: string,
+    images?: string[],
+    researchMode?: boolean
+  ) => void;
   onNewChat?: () => void;
   onSelectChat?: (id: string) => void;
   chats?: ChatHistoryItem[];
@@ -96,17 +100,9 @@ export default function ChatInterface({
 
     if (!trimmedMessage) return;
 
-    const finalMessage = researchMode
-      ? [
-          "ZENTRIX RESEARCH MODE:",
-          "Approach this request as a structured research task. Break it into clear research questions, examine multiple relevant and independent sources where available, compare findings, identify disagreements, distinguish verified facts from uncertainty, and provide source links when available. Do not invent sources or claim to have accessed content that is unavailable.",
-          "",
-          "USER REQUEST:",
-          trimmedMessage,
-        ].join("\n")
-      : trimmedMessage;
-
-    onSend(finalMessage, images);
+    // Pass Deep Research as internal request metadata.
+    // Never expose research instructions in the user's message.
+    onSend(trimmedMessage, images, researchMode);
   }
 
   function handleSuggestion(prompt: string) {
@@ -272,7 +268,9 @@ export default function ChatInterface({
                 </button>
 
                 <span className="text-[10px] text-[var(--muted)]">
-                  {researchMode ? "Research instructions enabled" : "Standard chat"}
+                  {researchMode
+                    ? "Deeper source-based analysis enabled"
+                    : "Standard chat"}
                 </span>
               </div>
 
