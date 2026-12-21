@@ -875,7 +875,7 @@ const researchRules = [
         "- Include a short description of each image.",
         "- Do not merely provide links when actual image results are available."
       ]
-    : [])
+        : []),
     ...(placeSearchContext
     ? [
         "PLACE SEARCH AND CARD RULES:",
