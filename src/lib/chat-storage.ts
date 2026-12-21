@@ -274,4 +274,3 @@ export function clearConversationHistory(): boolean {
   );
   return saveConversations(savedConversations);
 }
-      }
