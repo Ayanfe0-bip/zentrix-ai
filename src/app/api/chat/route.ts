@@ -415,6 +415,13 @@ async function searchPlaces(query: string): Promise<string> {
   .replace(/\s+/g, " ")
   .trim();
 
+const searchQuery = query
+  .split(/[.!?\n]/)[0]
+  .replace(/\b(find|search for|search|show me|show|list|recommend|suggest|give me|locate)\b/gi, " ")
+  .replace(/\b(top|best|highly rated|five|5)\b/gi, " ")
+  .replace(/\s+/g, " ")
+  .trim();
+
 url.searchParams.set("q", searchQuery || query);
   url.searchParams.set("limit", "5");
   url.searchParams.set("lang", "en");
