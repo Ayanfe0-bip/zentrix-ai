@@ -248,22 +248,32 @@ function MarkdownContent({ content }: { content: string }) {
     const imageMatch = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^)]+)\)$/);
 
     if (imageMatch) {
-      elements.push(
-        <a
+            elements.push(
+        <figure
           key={`image-${index}`}
-          href={imageMatch[2]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="my-4 block overflow-hidden rounded-xl"
+          className="my-5 w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm"
         >
-          <img
-            src={imageMatch[2]}
-            alt={imageMatch[1] || "Web search image"}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="max-h-[420px] w-full rounded-xl object-contain"
-          />
-        </a>
+          <a
+            href={imageMatch[2]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block"
+          >
+            <img
+              src={imageMatch[2]}
+              alt={imageMatch[1] || "Web search image"}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="max-h-[440px] w-full bg-black/5 object-contain"
+            />
+          </a>
+
+          {imageMatch[1] && (
+            <figcaption className="border-t border-[var(--border)] px-4 py-3 text-xs leading-5 text-[var(--muted)]">
+              {imageMatch[1]}
+            </figcaption>
+          )}
+        </figure>
       );
 
       index++;
