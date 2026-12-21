@@ -68,7 +68,7 @@ export default function PrivacyPolicyPage() {
         duplicate processing and maintain recent conversation context.
       </p>
       <p>
-        WhatsApp use is also subject to WhatsApp's and Meta's applicable terms
+        WhatsApp use is also subject to WhatsApp&apos;s and Meta&apos;s applicable terms
         and privacy information. Stopping a conversation does not automatically
         erase messages already stored by us.
       </p>
