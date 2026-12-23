@@ -3,6 +3,7 @@ import { AI_MODELS, DEFAULT_MODEL } from "@/lib/ai/models";
 import { COMPANY_KNOWLEDGE } from "@/lib/ai/company-knowledge";
 import { createAICompletion } from "@/lib/ai/provider";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import {
   getUserMemories,
   saveUserMemory,
@@ -794,7 +795,47 @@ if (user) {
   await saveUserMemory(user.id, latestUserMessage.content);
   memoryContext = await getUserMemories(user.id);
 }
+let adminInstructionContext = "";
 
+try {
+  const adminSupabase = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    }
+  );
+
+  const {
+    data: publishedInstructions,
+    error: instructionError,
+  } = await adminSupabase
+    .from("ai_instructions")
+    .select("title, content")
+    .eq("status", "published")
+    .order("created_at", { ascending: true });
+
+  if (instructionError) {
+    console.error(
+      "Admin instruction loading error:",
+      instructionError.message
+    );
+  } else if (publishedInstructions?.length) {
+    adminInstructionContext =
+      "\n\nADMIN-PUBLISHED INSTRUCTIONS:\n" +
+      publishedInstructions
+        .map(
+          (instruction) =>
+            `[${instruction.title}]\n${instruction.content}`
+        )
+        .join("\n\n");
+  }
+} catch (error) {
+  console.error("Admin instruction loading failed:", error);
+}
 const personalizedSystemPrompt =
   SYSTEM_PROMPT +
   "\n\nRESPONSE STYLE:\n" +
