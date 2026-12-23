@@ -838,6 +838,7 @@ try {
 }
 const personalizedSystemPrompt =
   SYSTEM_PROMPT +
+  adminInstructionContext +
   "\n\nRESPONSE STYLE:\n" +
   RESPONSE_STYLES[responseStyle] +
   memoryContext;
