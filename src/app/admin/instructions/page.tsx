@@ -373,7 +373,7 @@ export default async function AIInstructionsPage({
                     : "Not available"}
                 </p>
               </article>
-            )}
+            ))}
           </div>
         </section>
 
