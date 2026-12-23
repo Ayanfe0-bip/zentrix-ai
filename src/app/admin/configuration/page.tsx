@@ -1,12 +1,12 @@
 
-"use server";
-
 import { requireAdmin } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 async function saveConfiguration(formData: FormData) {
+  "use server";
+
   const admin = await requireAdmin();
   const supabase = await createClient();
 
