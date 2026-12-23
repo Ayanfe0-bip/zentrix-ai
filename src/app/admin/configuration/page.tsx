@@ -141,7 +141,7 @@ export default async function AIConfigurationPage({
 
         <p className="mt-6 text-xs leading-5 text-gray-500">
           Changes are stored in Supabase. They will not alter the live
-          assistant's behaviour until we connect this configuration
+          assistant&apos;s behaviour until we connect this configuration
           to the chat API in a later step.
         </p>
       </div>
