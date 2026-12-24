@@ -1,5 +1,56 @@
 
+import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
+
+const modules = [
+  {
+    title: "AI Configuration",
+    description: "Manage assistant behaviour and response settings.",
+    href: "/admin/configuration",
+    active: true,
+  },
+  {
+    title: "System Instructions",
+    description: "Control the core instructions used by ZENTRIX AI.",
+    href: "/admin/instructions",
+    active: true,
+  },
+  {
+    title: "Knowledge Base",
+    description: "Manage information available to the assistant.",
+    active: false,
+  },
+  {
+    title: "Models & Providers",
+    description: "Manage model configuration and provider settings.",
+    active: false,
+  },
+  {
+    title: "Research Settings",
+    description: "Configure research and information retrieval.",
+    active: false,
+  },
+  {
+    title: "Users & Access",
+    description: "Manage administrator roles and user access.",
+    active: false,
+  },
+  {
+    title: "Analytics",
+    description: "Monitor platform activity and usage.",
+    active: false,
+  },
+  {
+    title: "System Logs",
+    description: "Review administrative activity and system events.",
+    active: false,
+  },
+  {
+    title: "Security",
+    description: "Review access controls and security settings.",
+    active: false,
+  },
+];
 
 export default async function AdminPage() {
   const admin = await requireAdmin();
@@ -36,57 +87,40 @@ export default async function AdminPage() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              title: "AI Configuration",
-              description: "Manage assistant behaviour and response settings.",
-            },
-            {
-              title: "System Instructions",
-              description: "Control the core instructions used by ZENTRIX AI.",
-            },
-            {
-              title: "Knowledge Base",
-              description: "Manage information available to the assistant.",
-            },
-            {
-              title: "Models & Providers",
-              description: "Manage model configuration and provider settings.",
-            },
-            {
-              title: "Research Settings",
-              description: "Configure research and information retrieval.",
-            },
-            {
-              title: "Users & Access",
-              description: "Manage administrator roles and user access.",
-            },
-            {
-              title: "Analytics",
-              description: "Monitor platform activity and usage.",
-            },
-            {
-              title: "System Logs",
-              description: "Review administrative activity and system events.",
-            },
-            {
-              title: "Security",
-              description: "Review access controls and security settings.",
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-emerald-400/40"
-            >
-              <h3 className="text-lg font-semibold">{item.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-gray-400">
-                {item.description}
-              </p>
-              <p className="mt-5 text-xs text-emerald-400">
-                MODULE PLANNED
-              </p>
-            </div>
-          ))}
+          {modules.map((item) => {
+            const card = (
+              <div
+                className={`h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition ${
+                  item.active
+                    ? "hover:border-emerald-400/40 hover:bg-white/[0.06]"
+                    : "opacity-60"
+                }`}
+              >
+                <h3 className="text-lg font-semibold">{item.title}</h3>
+
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  {item.description}
+                </p>
+
+                <p className="mt-5 text-xs text-emerald-400">
+                  {item.active ? "OPEN MODULE →" : "MODULE PLANNED"}
+                </p>
+              </div>
+            );
+
+            return item.active && item.href ? (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                aria-label={`Open ${item.title}`}
+              >
+                {card}
+              </Link>
+            ) : (
+              <div key={item.title}>{card}</div>
+            );
+          })}
         </div>
 
         <div className="mt-10 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.05] p-6">
